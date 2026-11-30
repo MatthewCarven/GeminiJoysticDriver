@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="JoystickMouse.Core/JoystickMouse.Core.csproj" />
+  <Project Path="JoystickMouse.Tests/JoystickMouse.Tests.csproj" />
+  <Project Path="JoystickMouse/JoystickMouse.csproj" />
+</Solution>

@@ -1,0 +1,413 @@
+﻿<Window x:Class="JoystickMouse.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Joystick Mouse — 3×3 Quick Target &amp; Mode-Shift Driver"
+        Width="860" Height="640" MinWidth="760" MinHeight="560"
+        Background="#0F172A" Foreground="#E2E8F0"
+        WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <Style TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#E2E8F0" />
+        </Style>
+        <Style TargetType="CheckBox">
+            <Setter Property="Foreground" Value="#E2E8F0" />
+            <Setter Property="Margin" Value="0,4" />
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="#1E293B" />
+            <Setter Property="Foreground" Value="#F8FAFC" />
+            <Setter Property="BorderBrush" Value="#334155" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="12,6" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style TargetType="ComboBox">
+            <Setter Property="Padding" Value="6,4" />
+        </Style>
+        <Style TargetType="GroupBox">
+            <Setter Property="Foreground" Value="#38BDF8" />
+            <Setter Property="BorderBrush" Value="#334155" />
+            <Setter Property="Padding" Value="10" />
+            <Setter Property="Margin" Value="0,0,0,10" />
+        </Style>
+    </Window.Resources>
+
+    <DockPanel Margin="12">
+        <!-- Top Toolbar -->
+        <Border DockPanel.Dock="Top" Background="#1E293B" CornerRadius="8" Padding="12" Margin="0,0,0,10"
+                BorderBrush="#334155" BorderThickness="1">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Text="Controller:" VerticalAlignment="Center" Margin="0,0,8,0" FontWeight="SemiBold" />
+                <ComboBox x:Name="ControllerCombo" Grid.Column="1" Margin="0,0,8,0"
+                          SelectionChanged="ControllerCombo_SelectionChanged" />
+                <Button Grid.Column="2" Content="Refresh" Margin="0,0,8,0" Click="RefreshControllers_Click" />
+                <Button x:Name="ToggleActiveBtn" Grid.Column="3" Content="Active (Pause)" Margin="0,0,8,0"
+                        Background="#0369A1" BorderBrush="#0EA5E9" Click="ToggleActive_Click" />
+                <Button Grid.Column="4" Content="Save Profile" Background="#065F46" BorderBrush="#10B981"
+                        Click="SaveProfile_Click" />
+            </Grid>
+        </Border>
+
+        <!-- Status Bar -->
+        <Border DockPanel.Dock="Bottom" Background="#1E293B" CornerRadius="6" Padding="10,6" Margin="0,10,0,0"
+                BorderBrush="#334155" BorderThickness="1">
+            <DockPanel>
+                <TextBlock x:Name="StatusText" Text="Ready — plug in an Xbox, PlayStation, or generic USB joystick."
+                           VerticalAlignment="Center" Foreground="#94A3B8" />
+                <TextBlock x:Name="LiveModeText" DockPanel.Dock="Right" Text="Mode: Normal · Right Stick: Scroll"
+                           VerticalAlignment="Center" Foreground="#38BDF8" FontWeight="SemiBold" />
+            </DockPanel>
+        </Border>
+
+        <!-- Main Tabs -->
+        <TabControl Background="#0F172A" BorderBrush="#334155">
+            <!-- TAB 1: OVERVIEW & TUNING -->
+            <TabItem Header="  Overview &amp; Quick Target  ">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="8">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="260" />
+                            <ColumnDefinition Width="12" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Left Column: Live Stick Visualizer -->
+                        <StackPanel Grid.Column="0">
+                            <GroupBox Header="Live Sticks">
+                                <StackPanel HorizontalAlignment="Center">
+                                    <TextBlock Text="Primary Stick (Aim / 3×3 Grid)" HorizontalAlignment="Center"
+                                               Foreground="#94A3B8" FontSize="11" Margin="0,0,0,4" />
+                                    <Canvas x:Name="PrimaryStickCanvas" Width="130" Height="130" Margin="0,0,0,12" />
+
+                                    <TextBlock Text="Secondary Stick (Scroll / Nudge / 81-Zone)" HorizontalAlignment="Center"
+                                               Foreground="#94A3B8" FontSize="11" Margin="0,0,0,4" />
+                                    <Canvas x:Name="SecondaryStickCanvas" Width="130" Height="130" Margin="0,0,0,6" />
+                                    <TextBlock x:Name="StickReadoutText" Text="L: (0.00, 0.00)  R: (0.00, 0.00)"
+                                               HorizontalAlignment="Center" FontFamily="Consolas" FontSize="11"
+                                               Foreground="#CBD5E1" />
+                                </StackPanel>
+                            </GroupBox>
+                        </StackPanel>
+
+                        <!-- Right Column: Quick Target & Mouse Settings -->
+                        <StackPanel Grid.Column="2">
+                            <GroupBox Header="Quick Target Mode (Recursive 3×3 Grid)">
+                                <StackPanel>
+                                    <Grid Margin="0,0,0,6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="170" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="Right Stick in Target Mode:" VerticalAlignment="Center" />
+                                        <ComboBox x:Name="TargetRightModeCombo" Grid.Column="1"
+                                                  SelectionChanged="SettingsControl_Changed" />
+                                    </Grid>
+
+                                    <Grid Margin="0,0,0,6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="170" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="Subdivision Trigger Style:" VerticalAlignment="Center" />
+                                        <ComboBox x:Name="TargetTriggerModeCombo" Grid.Column="1"
+                                                  SelectionChanged="SettingsControl_Changed" />
+                                    </Grid>
+
+                                    <Grid Margin="0,4">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="170" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="48" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="Max Grid Depth:" VerticalAlignment="Center" />
+                                        <Slider x:Name="MaxDepthSlider" Grid.Column="1" Minimum="1" Maximum="5"
+                                                TickFrequency="1" IsSnapToTickEnabled="True" Value="3"
+                                                ValueChanged="SettingsControl_Changed" />
+                                        <TextBlock x:Name="MaxDepthValueText" Grid.Column="2" Text="3"
+                                                   HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                    </Grid>
+
+                                    <Grid Margin="0,4">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="170" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="48" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="Sector Threshold:" VerticalAlignment="Center" />
+                                        <Slider x:Name="SectorThresholdSlider" Grid.Column="1" Minimum="0.20" Maximum="0.70"
+                                                Value="0.35" ValueChanged="SettingsControl_Changed" />
+                                        <TextBlock x:Name="SectorThresholdText" Grid.Column="2" Text="0.35"
+                                                   HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                    </Grid>
+
+                                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                        <CheckBox x:Name="ShowOverlayCheck" Content="Show 3×3 HUD Overlay"
+                                                  IsChecked="True" Margin="0,0,18,0"
+                                                  Checked="SettingsControl_Changed" Unchecked="SettingsControl_Changed" />
+                                        <CheckBox x:Name="AutoExitOnClickCheck" Content="Auto-Exit Target Mode on Click"
+                                                  IsChecked="True"
+                                                  Checked="SettingsControl_Changed" Unchecked="SettingsControl_Changed" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </GroupBox>
+
+                            <GroupBox Header="Normal Mode &amp; Right Stick Default">
+                                <StackPanel>
+                                    <Grid Margin="0,0,0,6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="170" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="Default Right Stick Mode:" VerticalAlignment="Center" />
+                                        <ComboBox x:Name="DefaultRightModeCombo" Grid.Column="1"
+                                                  SelectionChanged="SettingsControl_Changed" />
+                                    </Grid>
+
+                                    <Grid Margin="0,4">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="170" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="56" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="Cursor Speed (px/s):" VerticalAlignment="Center" />
+                                        <Slider x:Name="CursorSpeedSlider" Grid.Column="1" Minimum="250" Maximum="2500"
+                                                Value="1150" ValueChanged="SettingsControl_Changed" />
+                                        <TextBlock x:Name="CursorSpeedText" Grid.Column="2" Text="1150"
+                                                   HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                    </Grid>
+
+                                    <Grid Margin="0,4">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="170" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="56" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="Fine Aim Speed (px/s):" VerticalAlignment="Center" />
+                                        <Slider x:Name="FineSpeedSlider" Grid.Column="1" Minimum="80" Maximum="600"
+                                                Value="260" ValueChanged="SettingsControl_Changed" />
+                                        <TextBlock x:Name="FineSpeedText" Grid.Column="2" Text="260"
+                                                   HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                    </Grid>
+
+                                    <Grid Margin="0,4">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="170" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="56" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="Scroll Speed:" VerticalAlignment="Center" />
+                                        <Slider x:Name="ScrollSpeedSlider" Grid.Column="1" Minimum="4" Maximum="45"
+                                                Value="18" ValueChanged="SettingsControl_Changed" />
+                                        <TextBlock x:Name="ScrollSpeedText" Grid.Column="2" Text="18"
+                                                   HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                    </Grid>
+
+                                    <CheckBox x:Name="InvertScrollCheck" Content="Invert Vertical Scroll"
+                                              Checked="SettingsControl_Changed" Unchecked="SettingsControl_Changed" />
+                                </StackPanel>
+                            </GroupBox>
+                        </StackPanel>
+                    </Grid>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- TAB 2: BUTTON BINDINGS -->
+            <TabItem Header="  Button Bindings &amp; Mode Shifts  ">
+                <DockPanel Margin="8">
+                    <Border DockPanel.Dock="Top" Background="#1E293B" CornerRadius="6" Padding="10" Margin="0,0,0,8">
+                        <DockPanel>
+                            <TextBlock x:Name="BindPromptText"
+                                       Text="Click 'Bind...' next to any action, then press a button, trigger, or D-pad direction on your controller."
+                                       VerticalAlignment="Center" Foreground="#CBD5E1" />
+                            <Button DockPanel.Dock="Right" Content="Reset Defaults" Click="ResetBindings_Click" />
+                        </DockPanel>
+                    </Border>
+
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <ItemsControl x:Name="BindingsItemsControl">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="#1E293B" CornerRadius="5" Padding="10,7" Margin="0,0,0,5"
+                                            BorderBrush="#334155" BorderThickness="1">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="220" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Label}" FontWeight="SemiBold" />
+                                                <TextBlock Text="{Binding Hint}" FontSize="11" Foreground="#94A3B8" />
+                                            </StackPanel>
+
+                                            <Border Grid.Column="1" Background="#0F172A" CornerRadius="4" Padding="8,4"
+                                                    HorizontalAlignment="Left" VerticalAlignment="Center" Margin="8,0">
+                                                <TextBlock Text="{Binding BindingDisplay}" FontFamily="Consolas"
+                                                           Foreground="#38BDF8" />
+                                            </Border>
+
+                                            <Button Grid.Column="2" Content="Bind..." Margin="0,0,6,0"
+                                                    Tag="{Binding Action}" Click="StartBindAction_Click" />
+                                            <Button Grid.Column="3" Content="Clear"
+                                                    Tag="{Binding Action}" Click="ClearBindAction_Click" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+            </TabItem>
+
+            <!-- TAB 3: STICK CALIBRATION -->
+            <TabItem Header="  Stick Calibration  ">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="8">
+                    <StackPanel>
+                        <Border Background="#1E293B" CornerRadius="6" Padding="12" Margin="0,0,0,10"
+                                BorderBrush="#334155" BorderThickness="1">
+                            <DockPanel>
+                                <StackPanel>
+                                    <TextBlock x:Name="CalibrationStatusText"
+                                               Text="Use the built-in Windows calibration or run the 2-step stick wizard below for any Xbox, PS, or generic USB joystick."
+                                               TextWrapping="Wrap" />
+                                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                        <Button x:Name="CalPrimaryBtn" Content="Calibrate Primary Stick" Margin="0,0,8,0"
+                                                Click="CalibratePrimary_Click" />
+                                        <Button x:Name="CalSecondaryBtn" Content="Calibrate Secondary Stick" Margin="0,0,8,0"
+                                                Click="CalibrateSecondary_Click" />
+                                        <Button x:Name="CalNextBtn" Content="Next Step" Visibility="Collapsed"
+                                                Background="#0369A1" BorderBrush="#0EA5E9" Margin="0,0,8,0"
+                                                Click="CalibrationNext_Click" />
+                                        <Button x:Name="CalCancelBtn" Content="Cancel" Visibility="Collapsed"
+                                                Click="CalibrationCancel_Click" />
+                                    </StackPanel>
+                                </StackPanel>
+                                <Button DockPanel.Dock="Right" Content="Windows joy.cpl" VerticalAlignment="Top"
+                                        Click="OpenWindowsCalibration_Click" />
+                            </DockPanel>
+                        </Border>
+
+                        <GroupBox Header="Live Raw Axes &amp; Input Monitor (wiggle sticks to see axis numbers)">
+                            <StackPanel>
+                                <CheckBox x:Name="ForceRawModeCheck"
+                                          Content="Force Raw USB Joystick Mode (use if knockoff gamepad mapping is scrambled)"
+                                          Checked="ForceRawMode_Changed" Unchecked="ForceRawMode_Changed" />
+                                <ItemsControl x:Name="RawAxesItemsControl" Margin="0,6,0,4">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Margin="0,2">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="65" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="55" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="{Binding Name}" FontFamily="Consolas" VerticalAlignment="Center" />
+                                                <ProgressBar Grid.Column="1" Minimum="-1" Maximum="1" Value="{Binding Value}"
+                                                             Height="12" Foreground="#38BDF8" Background="#0F172A"
+                                                             BorderBrush="#334155" />
+                                                <TextBlock Grid.Column="2" Text="{Binding ValueText}" FontFamily="Consolas"
+                                                           HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <TextBlock x:Name="RawButtonsReadout" Text="Pressed buttons: none"
+                                           FontFamily="Consolas" FontSize="11" Foreground="#94A3B8" />
+                            </StackPanel>
+                        </GroupBox>
+
+                        <GroupBox Header="Primary Stick Axis Selection &amp; Tuning">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                    <TextBlock Text="X Axis:" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                    <ComboBox x:Name="PrimaryAxisXCombo" Width="100" Margin="0,0,14,0"
+                                              SelectionChanged="AxisSelection_Changed" />
+                                    <TextBlock Text="Y Axis:" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                    <ComboBox x:Name="PrimaryAxisYCombo" Width="100" Margin="0,0,14,0"
+                                              SelectionChanged="AxisSelection_Changed" />
+                                    <Button Content="Swap X/Y" Padding="8,4" Click="SwapPrimaryAxes_Click" />
+                                </StackPanel>
+                                <Grid Margin="0,4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="150" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="52" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Deadzone:" VerticalAlignment="Center" />
+                                    <Slider x:Name="PrimaryDeadzoneSlider" Grid.Column="1" Minimum="0.02" Maximum="0.40"
+                                            Value="0.14" ValueChanged="CalibrationSliders_Changed" />
+                                    <TextBlock x:Name="PrimaryDeadzoneText" Grid.Column="2" Text="0.14"
+                                               HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                </Grid>
+                                <Grid Margin="0,4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="150" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="52" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Response Curve:" VerticalAlignment="Center" />
+                                    <Slider x:Name="PrimaryCurveSlider" Grid.Column="1" Minimum="1.0" Maximum="3.5"
+                                            Value="2.0" ValueChanged="CalibrationSliders_Changed" />
+                                    <TextBlock x:Name="PrimaryCurveText" Grid.Column="2" Text="2.0"
+                                               HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                </Grid>
+                                <StackPanel Orientation="Horizontal">
+                                    <CheckBox x:Name="PrimaryInvertXCheck" Content="Invert X" Margin="0,0,16,0"
+                                              Checked="CalibrationSliders_Changed" Unchecked="CalibrationSliders_Changed" />
+                                    <CheckBox x:Name="PrimaryInvertYCheck" Content="Invert Y"
+                                              Checked="CalibrationSliders_Changed" Unchecked="CalibrationSliders_Changed" />
+                                </StackPanel>
+                                <TextBlock x:Name="PrimaryAxesSummary" Foreground="#94A3B8" FontFamily="Consolas" FontSize="11" />
+                            </StackPanel>
+                        </GroupBox>
+
+                        <GroupBox Header="Secondary Stick Axis Selection &amp; Tuning">
+                            <StackPanel>
+                                <CheckBox x:Name="SecondaryEnabledCheck" Content="Enable Secondary Stick (uncheck for single-stick USB joysticks)"
+                                          IsChecked="True" Checked="CalibrationSliders_Changed" Unchecked="CalibrationSliders_Changed" />
+                                <StackPanel Orientation="Horizontal" Margin="0,4,0,6">
+                                    <TextBlock Text="X Axis:" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                    <ComboBox x:Name="SecondaryAxisXCombo" Width="100" Margin="0,0,14,0"
+                                              SelectionChanged="AxisSelection_Changed" />
+                                    <TextBlock Text="Y Axis:" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                    <ComboBox x:Name="SecondaryAxisYCombo" Width="100" Margin="0,0,14,0"
+                                              SelectionChanged="AxisSelection_Changed" />
+                                    <Button Content="Swap X/Y" Padding="8,4" Click="SwapSecondaryAxes_Click" />
+                                </StackPanel>
+                                <Grid Margin="0,4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="150" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="52" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Deadzone:" VerticalAlignment="Center" />
+                                    <Slider x:Name="SecondaryDeadzoneSlider" Grid.Column="1" Minimum="0.02" Maximum="0.40"
+                                            Value="0.16" ValueChanged="CalibrationSliders_Changed" />
+                                    <TextBlock x:Name="SecondaryDeadzoneText" Grid.Column="2" Text="0.16"
+                                               HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                </Grid>
+                                <StackPanel Orientation="Horizontal">
+                                    <CheckBox x:Name="SecondaryInvertXCheck" Content="Invert X" Margin="0,0,16,0"
+                                              Checked="CalibrationSliders_Changed" Unchecked="CalibrationSliders_Changed" />
+                                    <CheckBox x:Name="SecondaryInvertYCheck" Content="Invert Y"
+                                              Checked="CalibrationSliders_Changed" Unchecked="CalibrationSliders_Changed" />
+                                </StackPanel>
+                                <TextBlock x:Name="SecondaryAxesSummary" Foreground="#94A3B8" FontFamily="Consolas" FontSize="11" />
+                            </StackPanel>
+                        </GroupBox>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</Window>

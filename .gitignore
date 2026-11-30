@@ -1,0 +1,32 @@
+# .NET / Visual Studio build outputs
+bin/
+obj/
+out/
+publish/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+
+# Visual Studio / Rider / VS Code user files
+.vs/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.DotSettings.user
+
+# Test & coverage results
+TestResults/
+coverage*.xml
+*.trx
+
+# Runtime logs & local artifacts
+crash.log
+*.log
+
+# OS files
+Thumbs.db
+Desktop.ini
+.DS_Store
