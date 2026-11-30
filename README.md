@@ -3,6 +3,11 @@
 A lightweight, pure user-space Windows joystick-to-mouse utility written in C# (.NET 10 / WPF) — **no kernel driver required**.
 
 Control your Windows cursor using **Xbox, PlayStation (DualShock / DualSense), or generic DirectInput/HID USB joysticks** with a **recursive 3×3 Quick Target HUD**, smooth analog aiming, 2D scrolling, mode-shift hold buttons, and per-device calibration profiles.
+Windows Binary - https://drive.google.com/file/d/1fKvkjDkNnrW0OCqtg7PuKwxEvKVf4OI6/view?usp=sharing
+<img width="846" height="633" alt="image" src="https://github.com/user-attachments/assets/4de7281c-70ee-4373-aee9-b4f64ed43fd0" />
+<img width="846" height="633" alt="image" src="https://github.com/user-attachments/assets/18e812ef-fc0c-4615-9d65-79bdb600902c" />
+<img width="846" height="633" alt="image" src="https://github.com/user-attachments/assets/2b41d14d-34f5-498e-8a9a-49eeefa22423" />
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/dc871fca-5a0d-4d3b-b173-2bdb1c35e67f" />
 
 ---
 
