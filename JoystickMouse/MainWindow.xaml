@@ -214,6 +214,40 @@
                                               Checked="SettingsControl_Changed" Unchecked="SettingsControl_Changed" />
                                 </StackPanel>
                             </GroupBox>
+
+                            <GroupBox Header="On-Screen Keyboard (Split-Stick OSK)">
+                                <StackPanel>
+                                    <Grid Margin="0,0,0,6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="170" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="Key Selection Style:" VerticalAlignment="Center" />
+                                        <ComboBox x:Name="KbAimModeCombo" Grid.Column="1"
+                                                  SelectionChanged="SettingsControl_Changed" />
+                                    </Grid>
+
+                                    <Grid Margin="0,0,0,6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="170" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="Dual-Stick Confirm Style:" VerticalAlignment="Center" />
+                                        <ComboBox x:Name="KbConfirmModeCombo" Grid.Column="1"
+                                                  SelectionChanged="SettingsControl_Changed" />
+                                    </Grid>
+
+                                    <DockPanel Margin="0,4,0,0">
+                                        <CheckBox x:Name="KbSplitDualStickCheck"
+                                                  Content="Split Left/Right Halves (2 Sticks)"
+                                                  IsChecked="True" VerticalAlignment="Center"
+                                                  Checked="SettingsControl_Changed" Unchecked="SettingsControl_Changed" />
+                                        <Button DockPanel.Dock="Right" Content="Toggle Keyboard"
+                                                Background="#0369A1" BorderBrush="#0EA5E9"
+                                                Click="ToggleKeyboard_Click" />
+                                    </DockPanel>
+                                </StackPanel>
+                            </GroupBox>
                         </StackPanel>
                     </Grid>
                 </ScrollViewer>

@@ -1,0 +1,43 @@
+<Window x:Class="JoystickMouse.Overlay.OnScreenKeyboardWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        ResizeMode="NoResize"
+        Width="760" Height="295">
+    <Border Background="#EB0F172A" CornerRadius="14" BorderBrush="#38BDF8" BorderThickness="1.5" Padding="14">
+        <DockPanel>
+            <!-- Header -->
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                <TextBlock x:Name="HeaderTitle" Text="Split-Stick Keyboard" FontWeight="SemiBold"
+                           Foreground="#F8FAFC" FontSize="13" VerticalAlignment="Center" />
+                <TextBlock x:Name="HeaderHint" DockPanel.Dock="Right"
+                           Text="Left Click: Type · Push down to Row 4 for Space / Backspace / Enter"
+                           Foreground="#94A3B8" FontSize="11" VerticalAlignment="Center" />
+            </DockPanel>
+
+            <!-- Split 4-Row Keyboard Grid (Row 4 = Stick-Selectable Utility Row) -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition x:Name="SplitGapColumn" Width="16" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Border x:Name="LeftHalfBorder" Grid.Column="0" Background="#161E2E" CornerRadius="8"
+                        BorderBrush="#334155" BorderThickness="1.5" Padding="6">
+                    <Grid x:Name="LeftKeysGrid" />
+                </Border>
+
+                <Border x:Name="RightHalfBorder" Grid.Column="2" Background="#161E2E" CornerRadius="8"
+                        BorderBrush="#334155" BorderThickness="1.5" Padding="6">
+                    <Grid x:Name="RightKeysGrid" />
+                </Border>
+            </Grid>
+        </DockPanel>
+    </Border>
+</Window>

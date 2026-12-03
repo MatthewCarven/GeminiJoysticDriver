@@ -1,4 +1,5 @@
 using JoystickMouse.Core.Input;
+using JoystickMouse.Core.Keyboard;
 using JoystickMouse.Core.Modes;
 using JoystickMouse.Core.Output;
 using JoystickMouse.Core.Profiles;
@@ -12,18 +13,27 @@ public sealed record EngineStatusSnapshot(
     Vector2D SecondaryStick,
     RightStickMode ActiveRightStickMode,
     bool PrimaryFineAimHeld,
-    QuickTargetOverlayState OverlayState);
+    QuickTargetOverlayState OverlayState,
+    KeyboardOverlayState KeyboardState);
 
 /// <summary>
 /// Core frame-by-frame engine that converts raw controller state into Windows mouse actions,
-/// Quick Target 3x3 navigation, and mode-shifted right-stick behaviors.
+/// Quick Target 3x3 navigation, On-Screen Keyboard input, and mode-shifted right-stick behaviors.
 /// </summary>
 public sealed class JoystickMouseEngine
 {
+    private sealed class NullKeyboardOutput : IKeyboardOutput
+    {
+        public void SendText(string text) { }
+        public void SendSpecialKey(SpecialKey key) { }
+    }
+
     private readonly IMouseOutput _mouse;
     private readonly IMonitorProvider _monitors;
+    private readonly IKeyboardOutput _keyboardOutput;
     private readonly RightStickModeManager _rightStickModes = new();
     private readonly QuickTargetEngine _quickTarget = new();
+    private readonly OnScreenKeyboardEngine _keyboard = new();
 
     private readonly Dictionary<ActionId, bool> _prevHeld = new();
     private readonly Dictionary<ActionId, bool> _currHeld = new();
@@ -33,12 +43,14 @@ public sealed class JoystickMouseEngine
 
     public bool IsEnabled { get; set; } = true;
     public QuickTargetEngine QuickTarget => _quickTarget;
+    public OnScreenKeyboardEngine Keyboard => _keyboard;
     public RightStickModeManager RightStickModes => _rightStickModes;
 
-    public JoystickMouseEngine(IMouseOutput mouse, IMonitorProvider monitors)
+    public JoystickMouseEngine(IMouseOutput mouse, IMonitorProvider monitors, IKeyboardOutput? keyboardOutput = null)
     {
         _mouse = mouse;
         _monitors = monitors;
+        _keyboardOutput = keyboardOutput ?? new NullKeyboardOutput();
     }
 
     public EngineStatusSnapshot Tick(RawControllerSnapshot snapshot, ControllerProfile profile, double deltaSeconds)
@@ -62,6 +74,7 @@ public sealed class JoystickMouseEngine
             {
                 ReleaseAllMouseButtons();
                 _quickTarget.Exit();
+                _keyboard.Close();
             }
         }
 
@@ -74,7 +87,49 @@ public sealed class JoystickMouseEngine
         {
             return new EngineStatusSnapshot(
                 false, primaryLinear, secondaryLinear, _rightStickModes.ActiveMode, false,
-                _quickTarget.GetOverlayState(profile));
+                _quickTarget.GetOverlayState(profile),
+                _keyboard.GetState(profile));
+        }
+
+        // Toggle On-Screen Keyboard
+        if (JustPressed(ActionId.ToggleKeyboard))
+        {
+            if (_keyboard.IsOpen)
+            {
+                _keyboard.Close();
+            }
+            else
+            {
+                ReleaseAllMouseButtons();
+                _quickTarget.Exit();
+                var cursor = _mouse.GetCursorPosition();
+                var mon = _monitors.GetMonitorContaining(cursor);
+                _keyboard.Open(mon, profile, cursor);
+            }
+        }
+
+        // When On-Screen Keyboard is open, route sticks & buttons to keyboard typing
+        if (_keyboard.IsOpen)
+        {
+            var kbButtons = new KeyboardFrameButtons(
+                LeftClickJustPressed: JustPressed(ActionId.LeftClick),
+                RightClickJustPressed: JustPressed(ActionId.RightClick),
+                BackspaceJustPressed: JustPressed(ActionId.KeyboardBackspace),
+                SpaceJustPressed: JustPressed(ActionId.KeyboardSpace),
+                EnterJustPressed: JustPressed(ActionId.KeyboardEnter),
+                CycleLayerJustPressed: JustPressed(ActionId.KeyboardLayer),
+                CloseJustPressed: JustPressed(ActionId.QuickTargetBack));
+
+            var kbState = _keyboard.Update(primaryLinear, secondaryLinear, kbButtons, profile, _keyboardOutput, deltaSeconds);
+
+            return new EngineStatusSnapshot(
+                true,
+                primaryLinear,
+                secondaryLinear,
+                _rightStickModes.ActiveMode,
+                false,
+                _quickTarget.GetOverlayState(profile),
+                kbState);
         }
 
         // Handle Quick Target Back / Cancel / Monitor Switch
@@ -158,7 +213,8 @@ public sealed class JoystickMouseEngine
             secondaryLinear,
             _rightStickModes.ActiveMode,
             primaryFineHeld,
-            _quickTarget.GetOverlayState(profile));
+            _quickTarget.GetOverlayState(profile),
+            _keyboard.GetState(profile));
     }
 
     private void HandleMouseButton(ActionId action, MouseButtonKind button, ControllerProfile profile)

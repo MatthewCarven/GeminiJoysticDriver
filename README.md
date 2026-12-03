@@ -23,6 +23,13 @@ Windows Binary - https://drive.google.com/file/d/1fKvkjDkNnrW0OCqtg7PuKwxEvKVf4O
   - Primary stick drives smooth relative cursor movement with configurable deadzone and non-linear response curve.
   - Secondary stick defaults to **Smooth 2D Scrolling**, with built-in **Fine / Sniper Cursor** and an extensible **Radial Shortcuts** hook.
   - Bind any button or trigger to **mode-shift while held** (e.g., hold `RT` to temporarily turn the right stick into a Fine Aim cursor, or `LT` for Primary Fine Aim).
+- **Split-Stick On-Screen Keyboard (OSK)**
+  - Press `Toggle On-Screen Keyboard` (`Back/Select` on gamepads, `Button 6` on generic USB) to open a focus-safe floating keyboard (`WS_EX_NOACTIVATE`) that **never steals focus** from your active text box.
+  - **Smart Auto-Docking:** Automatically opens at the **top** of the monitor when your cursor is in the lower half, and at the **bottom** when your cursor is in the upper half so it never covers your input box.
+  - **Dual-Stick Split & Single-Stick Modes:** Splits into Left Half (`q–b`) and Right Half (`y–/`) for two-stick controllers, or runs as a unified centered keyboard for single-stick joysticks.
+  - **Both Aim Styles:** **Direct Positional Aim** (instant half-grid mapping) or **Cursor Stepping** (classic key-by-key).
+  - **Both Confirm Styles:** **Active Stick Wins** (existing Left Click types the active key) or **Two-Thumb Split** (`LB`/RightClick = Left Half, `RB`/LeftClick = Right Half).
+  - **Stick-Selectable Row 4 Utility Bar:** Push down to Row 4 for wide `abc/ABC/123` Layer, `Space`, `Backspace`, `Enter`, and `Close` keys without needing extra bindings—or bind dedicated `Keyboard: Enter / Backspace / Space / Layer` shortcuts in the Button Bindings tab.
 - **Universal Controller Support & Calibration**
   - Powered by **SDL2** (XInput + HIDAPI + DirectInput) with background polling even when unfocused.
   - Built-in **Live Raw Axes & Buttons Monitor**, manual **X/Y Axis Selection & Swap X/Y**, **Force Raw USB Mode** (great for generic/knockoff USB pads), a 2-step **Stick Calibration Wizard**, and a shortcut to Windows `joy.cpl`.
@@ -63,6 +70,8 @@ dotnet test JoystickMouse.slnx
 | **Double Click** | `A` / `Cross` |
 | **Switch Monitor** | `Y` / `Triangle` |
 | **Pause / Resume Driver** | `Start` / `Options` |
+| **Toggle On-Screen Keyboard** | `Back` / `Select` / `Share` |
+| **Keyboard: Enter / Backspace / Space / Layer** | `A` / `X` / `Y` / `L3` *(only while OSK open)* |
 | **Hold: Primary Fine Aim** | `LT` / `L2` |
 | **Hold: Right Stick → Fine Aim** | `RT` / `R2` |
 

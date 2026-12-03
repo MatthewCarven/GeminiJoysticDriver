@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using JoystickMouse.Core.Calibration;
 using JoystickMouse.Core.Input;
+using JoystickMouse.Core.Keyboard;
 
 namespace JoystickMouse.Core.Profiles;
 
@@ -16,6 +17,13 @@ public enum ActionId
     DoubleClick,
     SwitchMonitor,
     ToggleEnabled,
+    ToggleKeyboard,
+
+    // On-Screen Keyboard optional shortcut buttons (active only while OSK is open)
+    KeyboardEnter,
+    KeyboardBackspace,
+    KeyboardSpace,
+    KeyboardLayer,
 
     // Mode-shift hold buttons (hold to temporarily override stick mode)
     HoldPrimaryFineAim,
@@ -84,6 +92,11 @@ public sealed class ControllerProfile
     public float ScrollSpeedNotchesPerSec { get; set; } = 18f;
     public bool InvertScrollY { get; set; } = false;
 
+    // On-Screen Keyboard settings
+    public KeyboardAimMode KeyboardAimMode { get; set; } = KeyboardAimMode.DirectPositional;
+    public KeyboardConfirmMode KeyboardConfirmMode { get; set; } = KeyboardConfirmMode.ActiveStickWins;
+    public bool KeyboardSplitDualStick { get; set; } = true;
+
     public InputBinding? GetBinding(ActionId action) =>
         Bindings.TryGetValue(action, out var b) ? b : null;
 
@@ -132,6 +145,11 @@ public sealed class ControllerProfile
         profile.Bindings[ActionId.DoubleClick] = InputBinding.Button(0);         // A / Cross
         profile.Bindings[ActionId.SwitchMonitor] = InputBinding.Button(3);       // Y / Triangle
         profile.Bindings[ActionId.ToggleEnabled] = InputBinding.Button(6);       // Start / Options
+        profile.Bindings[ActionId.ToggleKeyboard] = InputBinding.Button(4);      // Back / Share / Select
+        profile.Bindings[ActionId.KeyboardEnter] = InputBinding.Button(0);       // A / Cross (while OSK open)
+        profile.Bindings[ActionId.KeyboardBackspace] = InputBinding.Button(2);   // X / Square (while OSK open)
+        profile.Bindings[ActionId.KeyboardSpace] = InputBinding.Button(3);       // Y / Triangle (while OSK open)
+        profile.Bindings[ActionId.KeyboardLayer] = InputBinding.Button(7);       // L3 (while OSK open)
         profile.Bindings[ActionId.HoldPrimaryFineAim] = InputBinding.AxisPos(4, 0.4f); // LT / L2
         profile.Bindings[ActionId.HoldRightStickFineAim] = InputBinding.AxisPos(5, 0.4f); // RT / R2
         profile.Bindings[ActionId.HoldRightStickScroll] = null;
@@ -173,6 +191,7 @@ public sealed class ControllerProfile
         profile.Bindings[ActionId.QuickTargetBack] = InputBinding.Button(3);
         profile.Bindings[ActionId.QuickTargetCancel] = InputBinding.Button(4);
         profile.Bindings[ActionId.MiddleClick] = InputBinding.Button(5);
+        profile.Bindings[ActionId.ToggleKeyboard] = InputBinding.Button(6);
 
         return profile;
     }

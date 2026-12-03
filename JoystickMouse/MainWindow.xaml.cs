@@ -9,6 +9,7 @@ using System.Windows.Threading;
 using JoystickMouse.Core.Calibration;
 using JoystickMouse.Core.Engine;
 using JoystickMouse.Core.Input;
+using JoystickMouse.Core.Keyboard;
 using JoystickMouse.Core.Profiles;
 using JoystickMouse.Overlay;
 using JoystickMouse.Platform;
@@ -69,10 +70,12 @@ public partial class MainWindow : Window
 {
     private readonly SdlInputService _input = new();
     private readonly Win32MouseOutput _mouse = new();
+    private readonly Win32KeyboardOutput _keyboardOutput = new();
     private readonly WindowsMonitorProvider _monitors = new();
     private readonly ProfileStore _profileStore = new();
     private readonly JoystickMouseEngine _engine;
     private readonly GridOverlayWindow _overlay = new();
+    private readonly OnScreenKeyboardWindow _keyboardWindow = new();
     private readonly DispatcherTimer _pollTimer;
     private readonly Stopwatch _frameClock = Stopwatch.StartNew();
 
@@ -95,7 +98,12 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        _engine = new JoystickMouseEngine(_mouse, _monitors);
+        _engine = new JoystickMouseEngine(_mouse, _monitors, _keyboardOutput);
+
+        _keyboardWindow.KeyClicked += coord => _engine.Keyboard.TypeKeyAt(coord, _keyboardOutput);
+        _keyboardWindow.LayerClicked += () => _engine.Keyboard.CycleLayer();
+        _keyboardWindow.SpecialKeyClicked += key => _keyboardOutput.SendSpecialKey(key);
+        _keyboardWindow.CloseClicked += () => _engine.Keyboard.Close();
 
         PopulateComboBoxes();
         InitializeBindingRows();
@@ -152,6 +160,23 @@ public partial class MainWindow : Window
         };
         DefaultRightModeCombo.DisplayMemberPath = "Value";
         DefaultRightModeCombo.SelectedValuePath = "Key";
+
+        KbAimModeCombo.ItemsSource = new[]
+        {
+            new KeyValuePair<KeyboardAimMode, string>(KeyboardAimMode.DirectPositional, "Direct Positional Aim (instant half-grid)"),
+            new KeyValuePair<KeyboardAimMode, string>(KeyboardAimMode.CursorStepping, "Cursor Stepping (classic key-by-key)")
+        };
+        KbAimModeCombo.DisplayMemberPath = "Value";
+        KbAimModeCombo.SelectedValuePath = "Key";
+
+        KbConfirmModeCombo.ItemsSource = new[]
+        {
+            new KeyValuePair<KeyboardConfirmMode, string>(KeyboardConfirmMode.ActiveStickWins, "Active Stick Wins (Left Click types active key)"),
+            new KeyValuePair<KeyboardConfirmMode, string>(KeyboardConfirmMode.TwoThumbSplit, "Two-Thumb Split (LB/RightClick = Left, RB/LeftClick = Right)")
+        };
+        KbConfirmModeCombo.DisplayMemberPath = "Value";
+        KbConfirmModeCombo.SelectedValuePath = "Key";
+
         _suppressUiEvents = false;
     }
 
@@ -168,6 +193,11 @@ public partial class MainWindow : Window
             (ActionId.DoubleClick, "Double Click", "Instant double left-click"),
             (ActionId.SwitchMonitor, "Switch Monitor", "Jump cursor & grid to next display"),
             (ActionId.ToggleEnabled, "Pause / Resume Driver", "Temporarily disable mouse output"),
+            (ActionId.ToggleKeyboard, "Toggle On-Screen Keyboard", "Open/close the split-stick floating keyboard"),
+            (ActionId.KeyboardEnter, "Keyboard: Enter (Shortcut)", "Optional button for Enter while OSK is open"),
+            (ActionId.KeyboardBackspace, "Keyboard: Backspace (Shortcut)", "Optional button for Backspace while OSK is open"),
+            (ActionId.KeyboardSpace, "Keyboard: Space (Shortcut)", "Optional button for Space while OSK is open"),
+            (ActionId.KeyboardLayer, "Keyboard: Cycle Layer (Shortcut)", "Optional button to switch abc / ABC / 123 while OSK is open"),
             (ActionId.HoldPrimaryFineAim, "Hold: Primary Fine Aim", "Hold to slow primary stick for pixel precision"),
             (ActionId.HoldRightStickFineAim, "Hold: Right Stick → Fine Aim", "Mode-shift right stick to Fine Cursor while held"),
             (ActionId.HoldRightStickScroll, "Hold: Right Stick → Scroll", "Mode-shift right stick to Scroll while held"),
@@ -280,6 +310,10 @@ public partial class MainWindow : Window
 
         InvertScrollCheck.IsChecked = _profile.InvertScrollY;
 
+        KbAimModeCombo.SelectedValue = _profile.KeyboardAimMode;
+        KbConfirmModeCombo.SelectedValue = _profile.KeyboardConfirmMode;
+        KbSplitDualStickCheck.IsChecked = _profile.KeyboardSplitDualStick;
+
         // Calibration tab
         if (PrimaryAxisXCombo.ItemsSource is null)
             PopulateAxisSelectors(6);
@@ -357,8 +391,9 @@ public partial class MainWindow : Window
         // 3. Normal Engine Tick
         var status = _engine.Tick(raw, _profile, dt);
 
-        // Update HUD Overlay
+        // Update HUD Overlays
         _overlay.UpdateOverlay(status.OverlayState, _profile.ShowGridOverlay);
+        _keyboardWindow.UpdateKeyboard(status.KeyboardState);
 
         // Update UI visualizer & status
         DrawStickScope(PrimaryStickCanvas, status.PrimaryStick, _profile.PrimaryStick.Deadzone,
@@ -370,9 +405,11 @@ public partial class MainWindow : Window
 
         string modeLabel = !status.DriverEnabled
             ? "PAUSED"
-            : status.OverlayState.IsActive
-                ? $"QUICK TARGET L{status.OverlayState.Depth}/{status.OverlayState.MaxDepth}"
-                : $"Normal · Right Stick: {status.ActiveRightStickMode}{(status.PrimaryFineAimHeld ? " · Fine Aim" : "")}";
+            : status.KeyboardState.IsOpen
+                ? $"ON-SCREEN KEYBOARD ({status.KeyboardState.Layer})"
+                : status.OverlayState.IsActive
+                    ? $"QUICK TARGET L{status.OverlayState.Depth}/{status.OverlayState.MaxDepth}"
+                    : $"Normal · Right Stick: {status.ActiveRightStickMode}{(status.PrimaryFineAimHeld ? " · Fine Aim" : "")}";
 
         LiveModeText.Text = $"Mode: {modeLabel}";
         ToggleActiveBtn.Content = status.DriverEnabled ? "Active (Pause)" : "Paused (Resume)";
@@ -556,6 +593,19 @@ public partial class MainWindow : Window
         ScrollSpeedText.Text = ((int)_profile.ScrollSpeedNotchesPerSec).ToString();
 
         _profile.InvertScrollY = InvertScrollCheck.IsChecked == true;
+
+        if (KbAimModeCombo.SelectedValue is KeyboardAimMode kam)
+            _profile.KeyboardAimMode = kam;
+        if (KbConfirmModeCombo.SelectedValue is KeyboardConfirmMode kcm)
+            _profile.KeyboardConfirmMode = kcm;
+        _profile.KeyboardSplitDualStick = KbSplitDualStickCheck.IsChecked == true;
+    }
+
+    private void ToggleKeyboard_Click(object sender, RoutedEventArgs e)
+    {
+        var cursor = _mouse.GetCursorPosition();
+        var mon = _monitors.GetMonitorContaining(cursor);
+        _engine.Keyboard.Toggle(mon, _profile, cursor);
     }
 
     private void CalibrationSliders_Changed(object sender, RoutedEventArgs e)
@@ -706,6 +756,7 @@ public partial class MainWindow : Window
         _pollTimer.Stop();
         _engine.ReleaseAllMouseButtons();
         _overlay.Close();
+        _keyboardWindow.Close();
         _input.Dispose();
     }
 }
